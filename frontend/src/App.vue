@@ -57,7 +57,7 @@ onMounted(cargarReservas)
     <p><b>{{ r.codigo }}</b> - {{ r.huesped }} - {{ r.alojamiento }}</p>
     <p>{{ r.noches }} noches x USD {{ r.tarifa_noche.toFixed(2) }}</p>
     <p>Total: USD {{ r.total.toFixed(2) }} | Confirmación: {{ r.codigo_confirmacion }}</p>
-    <p v-if="r.total > 500" class="advertencia">⚠️ Total mayor a USD 500</p>
+    <p v-if="r.total > 500" class="advertencia"> Total mayor a USD 500</p>
   </div>
 </template>
 
