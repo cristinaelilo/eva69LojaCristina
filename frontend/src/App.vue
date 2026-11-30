@@ -5,25 +5,14 @@ const API = 'http://localhost:3000/reservas'
 
 const reservas = ref([])
 const mensaje = ref('')
-const form = ref({
-  codigo: '',
-  huesped: '',
-  alojamiento: '',
-  noches: 1,
-  tarifa_noche: 0
-})
+const form = ref({ codigo: '', huesped: '', alojamiento: '', noches: 1, tarifa_noche: 0 })
 
 async function cargarReservas() {
-  try {
-    const respuesta = await fetch(API)
-    reservas.value = await respuesta.json()
-  } catch (error) {
-    mensaje.value = 'No se pudo conectar con el servidor'
-  }
+  const respuesta = await fetch(API)
+  reservas.value = await respuesta.json()
 }
 
 async function registrar() {
-  mensaje.value = ''
   try {
     const respuesta = await fetch(API, {
       method: 'POST',
@@ -37,7 +26,7 @@ async function registrar() {
       return
     }
 
-    mensaje.value = 'Reserva registrada. Confirmación: ' + datos.codigo_confirmacion
+    mensaje.value = 'Reserva registrada: ' + datos.codigo_confirmacion
     form.value = { codigo: '', huesped: '', alojamiento: '', noches: 1, tarifa_noche: 0 }
     cargarReservas()
   } catch (error) {
@@ -52,68 +41,48 @@ onMounted(cargarReservas)
   <h1>Reservas de alojamiento</h1>
 
   <form @submit.prevent="registrar">
-    <label>Código</label>
-    <input v-model="form.codigo" placeholder="RES-123" />
-
-    <label>Huésped</label>
-    <input v-model="form.huesped" />
-
-    <label>Alojamiento</label>
-    <input v-model="form.alojamiento" />
-
-    <label>Noches</label>
-    <input type="number" v-model.number="form.noches" />
-
-    <label>Tarifa por noche</label>
-    <input type="number" step="0.01" v-model.number="form.tarifa_noche" />
-
-    <button type="submit">Registrar</button>
+    <input v-model="form.codigo" placeholder="Código (RES-123)" />
+    <input v-model="form.huesped" placeholder="Huésped" />
+    <input v-model="form.alojamiento" placeholder="Alojamiento" />
+    <input type="number" v-model.number="form.noches" placeholder="Noches" />
+    <input type="number" step="0.01" v-model.number="form.tarifa_noche" placeholder="Tarifa por noche" />
+    <button>Registrar</button>
   </form>
 
   <p>{{ mensaje }}</p>
 
-  <h2>Reservas registradas</h2>
+  <h2>Reservas</h2>
 
-  <div
-    v-for="reserva in reservas"
-    :key="reserva.codigo"
-    class="tarjeta"
-    :class="{ alerta: reserva.total > 500 }"
-  >
-    <p><b>Código:</b> {{ reserva.codigo }}</p>
-    <p><b>Huésped:</b> {{ reserva.huesped }}</p>
-    <p><b>Alojamiento:</b> {{ reserva.alojamiento }}</p>
-    <p><b>Noches:</b> {{ reserva.noches }}</p>
-    <p><b>Tarifa por noche:</b> USD {{ reserva.tarifa_noche.toFixed(2) }}</p>
-    <p><b>Total:</b> USD {{ reserva.total.toFixed(2) }}</p>
-    <p><b>Confirmación:</b> {{ reserva.codigo_confirmacion }}</p>
-    <p v-if="reserva.total > 500" class="advertencia">⚠️ Total mayor a USD 500</p>
+  <div v-for="r in reservas" :key="r.codigo" class="tarjeta" :class="{ alerta: r.total > 500 }">
+    <p><b>{{ r.codigo }}</b> - {{ r.huesped }} - {{ r.alojamiento }}</p>
+    <p>{{ r.noches }} noches x USD {{ r.tarifa_noche.toFixed(2) }}</p>
+    <p>Total: USD {{ r.total.toFixed(2) }} | Confirmación: {{ r.codigo_confirmacion }}</p>
+    <p v-if="r.total > 500" class="advertencia">⚠️ Total mayor a USD 500</p>
   </div>
 </template>
 
 <style>
 body {
   font-family: Arial, sans-serif;
-  margin: 20px;
+  max-width: 500px;
+  margin: 30px auto;
 }
 
 form {
   display: flex;
   flex-direction: column;
-  max-width: 300px;
-  gap: 5px;
+  gap: 8px;
 }
 
-button {
-  margin-top: 10px;
+input, button {
   padding: 8px;
 }
 
 .tarjeta {
   border: 1px solid #ccc;
+  border-radius: 6px;
   padding: 10px;
   margin-bottom: 10px;
-  max-width: 400px;
 }
 
 .alerta {
